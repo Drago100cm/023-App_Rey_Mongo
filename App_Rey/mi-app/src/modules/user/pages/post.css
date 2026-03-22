@@ -1,0 +1,93 @@
+.users-page {
+  max-width: 1100px;
+  margin: auto;
+  padding: 2rem;
+  font-family: "Segoe UI", sans-serif;
+}
+
+.loading {
+  text-align: center;
+  font-size: 1.2rem;
+}
+
+/* Botón volver */
+.btn-back {
+  background: #6c757d;
+  color: white;
+  padding: 10px 16px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  margin-bottom: 1.5rem;
+  transition: background 0.3s;
+}
+
+.btn-back:hover {
+  background: #5a6268;
+}
+
+/* Usuario */
+.user-card {
+  background: linear-gradient(135deg, #007bff, #00b4ff);
+  color: white;
+  padding: 2rem;
+  border-radius: 14px;
+  margin-bottom: 2rem;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+.user-card h2 {
+  margin: 0;
+}
+
+.user-info {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.8rem;
+}
+
+/* Posts */
+.posts-title {
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+}
+
+.posts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+/* Card post */
+.post-card {
+  background: white;
+  padding: 1.3rem;
+  border-radius: 12px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  border-top: 4px solid #007bff;
+}
+
+.post-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+.post-card h4 {
+  margin-bottom: 0.5rem;
+  color: #007bff;
+}
+
+.post-card p {
+  color: #555;
+  line-height: 1.5;
+}
+
+.post-id {
+  display: block;
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  color: #999;
+}

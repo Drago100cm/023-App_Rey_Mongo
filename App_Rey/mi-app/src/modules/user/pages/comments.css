@@ -1,0 +1,94 @@
+.comments-page {
+  max-width: 1000px;
+  margin: auto;
+  padding: 2rem;
+  font-family: "Segoe UI", sans-serif;
+}
+
+.loading {
+  text-align: center;
+  font-size: 1.2rem;
+}
+
+/* Botón */
+.btn-back {
+  background: #6c757d;
+  color: white;
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  margin-bottom: 1.5rem;
+  transition: all 0.3s ease;
+}
+
+.btn-back:hover {
+  background: #5a6268;
+  transform: translateX(-3px);
+}
+
+/* Card post */
+.post-card-detail {
+  background: linear-gradient(135deg, #007bff, #00b4ff);
+  color: white;
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+  margin-bottom: 2rem;
+}
+
+.post-card-detail h2 {
+  margin-bottom: 1rem;
+}
+
+.post-card-detail p {
+  line-height: 1.6;
+}
+
+.post-id {
+  display: block;
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+/* Comentarios */
+.comments-title {
+  margin-bottom: 1rem;
+}
+
+.comments-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.2rem;
+}
+
+/* Card comentario */
+.comment-card {
+  background: white;
+  padding: 1.2rem;
+  border-radius: 14px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.comment-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 22px rgba(0,0,0,0.15);
+}
+
+.comment-header {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0.5rem;
+}
+
+.comment-header span {
+  font-size: 0.85rem;
+  color: #777;
+}
+
+.comment-card p {
+  line-height: 1.5;
+  color: #444;
+}

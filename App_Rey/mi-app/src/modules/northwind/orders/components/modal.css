@@ -1,0 +1,67 @@
+/* CONTENEDOR DEL FORMULARIO */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* LABELS */
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 5px;
+  color: #333;
+}
+
+/* INPUTS Y SELECTS */
+input,
+select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: border 0.2s ease;
+}
+
+/* EFECTO AL SELECCIONAR */
+input:focus,
+select:focus {
+  outline: none;
+  border-color: #007bff;
+}
+
+/* CONTENEDOR DE CADA CAMPO */
+form div {
+  display: flex;
+  flex-direction: column;
+}
+
+/* MENSAJE DE ERROR */
+form div[style*="color: red"] {
+  background: #ffe5e5;
+  padding: 8px;
+  border-radius: 5px;
+  border: 1px solid #ffb3b3;
+  font-size: 14px;
+}
+
+/* BOTONES DEL MODAL (si tu Modal usa footer) */
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* BOTON GUARDAR */
+button {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+button:hover {
+  opacity: 0.9;
+}

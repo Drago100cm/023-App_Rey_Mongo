@@ -1,0 +1,103 @@
+/* Contenedor del formulario en el modal */
+.form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem 0;
+}
+
+/* Cada grupo de label + input/select */
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  font-weight: 500;
+  margin-bottom: 0.3rem;
+  color: #333;
+  font-size: 0.95rem;
+}
+
+/* Inputs y select */
+.form-group input,
+.form-group select {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 1rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 4px rgba(0,123,255,0.3);
+}
+
+/* Placeholder */
+.form-group input::placeholder {
+  color: #999;
+}
+
+/* Botones dentro del modal */
+.modal-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+/* Botones estilizados (coincide con btn global) */
+.modal-buttons .btn {
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+}
+
+.modal-buttons .btn.primary {
+  background-color: #007bff;
+  color: white;
+}
+
+.modal-buttons .btn.primary:hover {
+  background-color: #0056b3;
+}
+
+.modal-buttons .btn.secondary {
+  background-color: #6c757d;
+  color: white;
+}
+
+.modal-buttons .btn.secondary:hover {
+  background-color: #5a6268;
+}
+
+.modal-buttons .btn.danger {
+  background-color: #dc3545;
+  color: white;
+}
+
+.modal-buttons .btn.danger:hover {
+  background-color: #b02a37;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .form-grid {
+    gap: 0.75rem;
+  }
+
+  .form-group input,
+  .form-group select {
+    font-size: 0.95rem;
+  }
+
+  .modal-buttons {
+    flex-direction: column-reverse;
+    gap: 0.5rem;
+  }
+}

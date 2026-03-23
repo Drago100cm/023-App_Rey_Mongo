@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from "react";
-import { attachInterceptors } from "../api/config";
+// import { attachInterceptors } from "../api/config";
 
 const AuthContext = createContext();
 
@@ -46,9 +46,9 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   // 🔥 Aquí ya funciona perfectamente
-  useEffect(() => {
-    attachInterceptors(logoutWithAlert);
-  }, []);
+  // useEffect(() => {
+  //   attachInterceptors(logoutWithAlert);
+  // }, []);
 
   const login = ({ user, token }) => {
     setUser(user);

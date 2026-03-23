@@ -157,6 +157,7 @@ const CustomersPage = () => {
 
               <tr>
 
+                <th>Id</th>
                 <th>Empresa</th>
                 <th>Contacto</th>
                 <th>Título</th>
@@ -172,8 +173,9 @@ const CustomersPage = () => {
 
               {filteredCustomers.map(customer => (
 
-                <tr key={customer._id}>
+                <tr key={customer.CustomerID}>
 
+                  <td>{customer.CustomerID}</td>
                   <td>{customer.CompanyName}</td>
                   <td>{customer.ContactName}</td>
                   <td>{customer.ContactTitle}</td>

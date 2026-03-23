@@ -3,7 +3,19 @@ const Supplier = require("../models/Supplier.models");
 // Guardar un nuevo proveedor
 const guardar = async (req, res) => {
   try {
-    const { CompanyName, ContactName, ContactTitle, Address, City, Region, PostalCode, Country, Phone, Fax, HomePage } = req.body;
+    const {
+      CompanyName,
+      ContactName,
+      ContactTitle,
+      Address,
+      City,
+      Region,
+      PostalCode,
+      Country,
+      Phone,
+      Fax,
+      HomePage
+    } = req.body;
 
     if (!CompanyName) {
       return res.status(400).json({
@@ -12,7 +24,12 @@ const guardar = async (req, res) => {
       });
     }
 
+    // Buscar el último SupplierID para generar el siguiente
+    const ultimoProveedor = await Supplier.findOne().sort({ SupplierID: -1 });
+    const nuevoSupplierID = ultimoProveedor ? ultimoProveedor.SupplierID + 1 : 1;
+
     const nuevoProveedor = new Supplier({
+      SupplierID: nuevoSupplierID,
       CompanyName,
       ContactName,
       ContactTitle,
@@ -46,7 +63,7 @@ const guardar = async (req, res) => {
 // Listar todos los proveedores
 const listar = async (req, res) => {
   try {
-    const proveedores = await Supplier.find();
+    const proveedores = await Supplier.find().sort({ SupplierID: 1 });
 
     return res.status(200).json({
       status: "success",
@@ -63,11 +80,20 @@ const listar = async (req, res) => {
   }
 };
 
-// Buscar proveedor por ID
+// Buscar proveedor por SupplierID
 const buscarPorId = async (req, res) => {
   try {
     const { id } = req.params;
-    const proveedor = await Supplier.findById(id);
+    const supplierId = Number(id);
+
+    if (isNaN(supplierId)) {
+      return res.status(400).json({
+        status: "error",
+        message: "SupplierID inválido"
+      });
+    }
+
+    const proveedor = await Supplier.findOne({ SupplierID: supplierId });
 
     if (!proveedor) {
       return res.status(404).json({
@@ -91,13 +117,25 @@ const buscarPorId = async (req, res) => {
   }
 };
 
-// Actualizar proveedor
+// Actualizar proveedor por SupplierID
 const actualizar = async (req, res) => {
   try {
     const { id } = req.params;
+    const supplierId = Number(id);
     const actualizacion = req.body;
 
-    const proveedorActualizado = await Supplier.findByIdAndUpdate(id, actualizacion, { new: true });
+    if (isNaN(supplierId)) {
+      return res.status(400).json({
+        status: "error",
+        message: "SupplierID inválido"
+      });
+    }
+
+    const proveedorActualizado = await Supplier.findOneAndUpdate(
+      { SupplierID: supplierId },
+      actualizacion,
+      { new: true, runValidators: true }
+    );
 
     if (!proveedorActualizado) {
       return res.status(404).json({
@@ -121,12 +159,22 @@ const actualizar = async (req, res) => {
   }
 };
 
-// Eliminar proveedor
+// Eliminar proveedor por SupplierID
 const eliminar = async (req, res) => {
   try {
     const { id } = req.params;
+    const supplierId = Number(id);
 
-    const proveedorEliminado = await Supplier.findByIdAndDelete(id);
+    if (isNaN(supplierId)) {
+      return res.status(400).json({
+        status: "error",
+        message: "SupplierID inválido"
+      });
+    }
+
+    const proveedorEliminado = await Supplier.findOneAndDelete({
+      SupplierID: supplierId
+    });
 
     if (!proveedorEliminado) {
       return res.status(404).json({

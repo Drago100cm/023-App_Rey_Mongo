@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import suppliersService from "../service/suppliersService";
 import Modal from "../../../product/components/Modal";
+import SupplierForm from "../components/SupplierForm";
 import axios from "axios";
 import "./suppliersStyle.css";
 
@@ -8,13 +9,19 @@ const SuppliersPage = () => {
   const [suppliers, setSuppliers] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const [showModal, setShowModal] = useState(false);
+  // Modal crear/editar
+  const [showFormModal, setShowFormModal] = useState(false);
   const [selectedSupplier, setSelectedSupplier] = useState(null);
 
-  const [productos, setProductos] = useState([
-    { nombre: "", cantidad: 1 }
-  ]);
+  // Modal solicitud PDF
+  const [showRequestModal, setShowRequestModal] = useState(false);
+  const [selectedRequestSupplier, setSelectedRequestSupplier] = useState(null);
 
+  // Modal eliminar
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [supplierToDelete, setSupplierToDelete] = useState(null);
+
+  const [productos, setProductos] = useState([{ nombre: "", cantidad: 1 }]);
   const [fechaEntrega, setFechaEntrega] = useState("");
 
   useEffect(() => {
@@ -24,67 +31,100 @@ const SuppliersPage = () => {
   const loadSuppliers = async () => {
     try {
       const data = await suppliersService.getAll();
-
-      if (Array.isArray(data)) setSuppliers(data);
-      else if (Array.isArray(data?.data)) setSuppliers(data.data);
-      else setSuppliers([]);
+      setSuppliers(Array.isArray(data) ? data : []);
     } catch (error) {
-      console.error(error);
+      console.error("Error cargando proveedores:", error);
       setSuppliers([]);
     } finally {
       setLoading(false);
     }
   };
 
-  // 🔥 ABRIR MODAL
-  const handleOpenModal = (supplier) => {
-    if (!supplier?.SupplierID) {
-      alert("Proveedor inválido");
-      return;
-    }
+  // ===== CREAR / EDITAR =====
+  const handleCreate = () => {
+    setSelectedSupplier(null);
+    setShowFormModal(true);
+  };
 
+  const handleEdit = (supplier) => {
     setSelectedSupplier(supplier);
-    setShowModal(true);
+    setShowFormModal(true);
   };
 
-  // 🔥 AGREGAR PRODUCTO
+  const handleCloseFormModal = () => {
+    setShowFormModal(false);
+    setSelectedSupplier(null);
+  };
+
+  // ===== ELIMINAR =====
+  const handleDelete = (supplier) => {
+    setSupplierToDelete(supplier);
+    setShowDeleteModal(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!supplierToDelete) return;
+
+    try {
+      await suppliersService.delete(supplierToDelete.SupplierID);
+
+      setShowDeleteModal(false);
+      setSupplierToDelete(null);
+
+      loadSuppliers();
+    } catch (error) {
+      console.error("Error eliminando proveedor:", error);
+      alert("Error al eliminar proveedor");
+    }
+  };
+
+  // ===== MODAL PDF =====
+  const handleOpenRequestModal = (supplier) => {
+    setSelectedRequestSupplier(supplier);
+    setProductos([{ nombre: "", cantidad: 1 }]);
+    setFechaEntrega("");
+    setShowRequestModal(true);
+  };
+
+  const handleCloseRequestModal = () => {
+    setShowRequestModal(false);
+    setSelectedRequestSupplier(null);
+  };
+
   const addProducto = () => {
-    setProductos([...productos, { nombre: "", cantidad: 1 }]);
+    setProductos((prev) => [...prev, { nombre: "", cantidad: 1 }]);
   };
 
-  // 🔥 CAMBIAR PRODUCTO
   const handleProductoChange = (index, field, value) => {
-    const nuevos = [...productos];
-    nuevos[index][field] = value;
-    setProductos(nuevos);
+    setProductos((prev) =>
+      prev.map((item, i) =>
+        i === index
+          ? {
+              ...item,
+              [field]: field === "cantidad" ? Number(value) || 1 : value,
+            }
+          : item
+      )
+    );
   };
 
-  // 🔥 ELIMINAR PRODUCTO
   const removeProducto = (index) => {
-    const nuevos = productos.filter((_, i) => i !== index);
-    setProductos(nuevos);
+    setProductos((prev) => prev.filter((_, i) => i !== index));
   };
 
-  // 🔥 GENERAR PDF
   const handleGenerarPDF = async () => {
     try {
-      if (!selectedSupplier?.SupplierID) {
-        alert("Proveedor inválido");
-        return;
-      }
+      const id = Number(selectedRequestSupplier.SupplierID);
 
-      const id = Number(selectedSupplier.SupplierID);
-
-      if (isNaN(id)) {
-        alert("SupplierID inválido");
-        return;
-      }
+      const productosValidos = productos.filter(
+        (p) => p.nombre.trim() && Number(p.cantidad) > 0
+      );
 
       const res = await axios.post(
         `http://localhost:3690/api/pdf/${id}`,
         {
-          productos,
-          fechaEntrega
+          productos: productosValidos,
+          fechaEntrega: fechaEntrega || "Por confirmar",
         },
         { responseType: "blob" }
       );
@@ -92,11 +132,15 @@ const SuppliersPage = () => {
       const url = window.URL.createObjectURL(new Blob([res.data]));
       const link = document.createElement("a");
       link.href = url;
-      link.setAttribute("download", "solicitud.pdf");
+      link.setAttribute(
+        "download",
+        `Solicitud_${selectedRequestSupplier.CompanyName}.pdf`
+      );
       document.body.appendChild(link);
       link.click();
+      link.remove();
 
-      setShowModal(false);
+      handleCloseRequestModal();
     } catch (error) {
       console.error("Error PDF:", error);
       alert("Error al generar PDF");
@@ -105,7 +149,13 @@ const SuppliersPage = () => {
 
   return (
     <div className="suppliers-page">
-      <h1>Proveedores</h1>
+      <div className="suppliers-header">
+        <h1>Proveedores</h1>
+
+        <button className="btn primary" onClick={handleCreate}>
+          Nuevo proveedor
+        </button>
+      </div>
 
       {loading ? (
         <p>Cargando...</p>
@@ -125,12 +175,10 @@ const SuppliersPage = () => {
               <tr key={s.SupplierID}>
                 <td>{s.SupplierID}</td>
                 <td>{s.CompanyName}</td>
-                <td>{s.ContactName}</td>
+                <td>{s.ContactName || "-"}</td>
 
                 <td>
-                  <div style={{ display: "flex", gap: "5px" }}>
-
-                    {/* EDITAR */}
+                  <div style={{ display: "flex", gap: "8px" }}>
                     <button
                       className="btn secondary"
                       onClick={() => handleEdit(s)}
@@ -138,7 +186,6 @@ const SuppliersPage = () => {
                       Editar
                     </button>
 
-                    {/* ELIMINAR */}
                     <button
                       className="btn danger"
                       onClick={() => handleDelete(s)}
@@ -146,14 +193,12 @@ const SuppliersPage = () => {
                       Eliminar
                     </button>
 
-                    {/* PDF */}
                     <button
                       className="btn success"
-                      onClick={() => handleOpenModal(s)}
+                      onClick={() => handleOpenRequestModal(s)}
                     >
                       🛒 Solicitar
                     </button>
-
                   </div>
                 </td>
               </tr>
@@ -162,13 +207,26 @@ const SuppliersPage = () => {
         </table>
       )}
 
-      {/* 🔥 MODAL */}
-      {showModal && (
-        <Modal open={showModal} onClose={() => setShowModal(false)}>
-          <h2>Solicitud de Compra</h2>
+      {/* MODAL FORM */}
+      <SupplierForm
+        open={showFormModal}
+        supplier={selectedSupplier}
+        onClose={handleCloseFormModal}
+        onSaved={loadSuppliers}
+      />
 
+      {/* MODAL PDF */}
+      {showRequestModal && (
+        <Modal
+          open={showRequestModal}
+          title="Solicitud de Compra"
+          onClose={handleCloseRequestModal}
+          showCancel={true}
+          confirmText="Generar PDF"
+          onConfirm={handleGenerarPDF}
+        >
           <p>
-            Proveedor: <b>{selectedSupplier?.CompanyName}</b>
+            Proveedor: <b>{selectedRequestSupplier?.CompanyName}</b>
           </p>
 
           <input
@@ -177,41 +235,46 @@ const SuppliersPage = () => {
             onChange={(e) => setFechaEntrega(e.target.value)}
           />
 
-          <h3>Productos</h3>
-
           {productos.map((p, index) => (
-            <div key={index} style={{ display: "flex", gap: "10px", marginBottom: "10px" }}>
+            <div key={index} style={{ display: "flex", gap: "10px" }}>
               <input
-                type="text"
-                placeholder="Producto"
                 value={p.nombre}
                 onChange={(e) =>
                   handleProductoChange(index, "nombre", e.target.value)
                 }
               />
-
               <input
                 type="number"
-                min="1"
                 value={p.cantidad}
                 onChange={(e) =>
                   handleProductoChange(index, "cantidad", e.target.value)
                 }
               />
-
               <button onClick={() => removeProducto(index)}>❌</button>
             </div>
           ))}
 
           <button onClick={addProducto}>➕ Agregar producto</button>
-
-          <br /><br />
-
-          <button onClick={handleGenerarPDF}>
-            📄 Generar PDF
-          </button>
         </Modal>
       )}
+
+      {/* MODAL ELIMINAR */}
+      <Modal
+        open={showDeleteModal}
+        title="Confirmar Eliminación"
+        onClose={() => setShowDeleteModal(false)}
+        showCancel={true}
+        confirmText="Eliminar"
+        onConfirm={confirmDelete}
+      >
+        <p>
+          ¿Seguro que quieres eliminar a{" "}
+          <b>{supplierToDelete?.CompanyName}</b>?
+        </p>
+        <p style={{ color: "red" }}>
+          Esta acción no se puede deshacer.
+        </p>
+      </Modal>
     </div>
   );
 };

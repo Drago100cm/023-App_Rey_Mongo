@@ -93,14 +93,17 @@ const buscarPorId = async (req, res) => {
     });
   }
 };
-
 // Actualizar orden
 const actualizar = async (req, res) => {
   try {
     const { id } = req.params;
     const actualizacion = req.body;
 
-    const orderActualizado = await Order.findByIdAndUpdate(id, actualizacion, { new: true }).populate("CustomerID").populate("EmployeeID");
+    const orderActualizado = await Order.findOneAndUpdate(
+      { OrderID: Number(id) },
+      actualizacion,
+      { new: true }
+    );
 
     if (!orderActualizado) {
       return res.status(404).json({
@@ -129,7 +132,9 @@ const eliminar = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const orderEliminado = await Order.findByIdAndDelete(id);
+    const orderEliminado = await Order.findOneAndDelete({
+      OrderID: Number(id)
+    });
 
     if (!orderEliminado) {
       return res.status(404).json({
